@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Đăng nhập — Secure Vault{% endblock %}
+
+{% block content %}
+<div style="max-width:360px; margin:60px auto;">
+  <div class="card">
+    <div style="text-align:center; margin-bottom:20px;">
+      <div style="font-size:32px;">🔐</div>
+      <h2 style="font-size:18px; margin-top:8px;">Secure Vault</h2>
+      <p class="text-muted" style="font-size:13px; margin-top:4px;">Đăng nhập để tiếp tục</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" name="username" placeholder="Nhập username..." required autofocus>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" id="pwd" placeholder="Nhập password..." required>
+      </div>
+      <div class="form-group" style="display:flex; align-items:center; gap:6px;">
+        <input type="checkbox" id="show-pwd" onchange="
+          document.getElementById('pwd').type = this.checked ? 'text' : 'password'
+        ">
+        <label for="show-pwd" style="margin:0; font-weight:normal; font-size:13px;">Hiện password</label>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; padding:9px;">
+        Đăng nhập
+      </button>
+    </form>
+
+    <hr>
+    <p style="text-align:center; font-size:13px;">
+      Chưa có tài khoản?
+      <a href="{{ url_for('register') }}" style="color:#1a1a2e;">Đăng ký ngay</a>
+    </p>
+  </div>
+
+  <p class="text-muted" style="text-align:center; font-size:12px; margin-top:12px;">
+    AES-256-GCM · bcrypt · PBKDF2
+  </p>
+</div>
+{% endblock %}

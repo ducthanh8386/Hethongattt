@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Secure Vault{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Dashboard</h1>
+</div>
+
+<!-- Stats -->
+<div class="stats">
+  <div class="stat-card">
+    <div class="stat-num">{{ n_pwd }}</div>
+    <div class="stat-label">🔐 Mật khẩu</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ n_file }}</div>
+    <div class="stat-label">📁 Files</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ n_log }}</div>
+    <div class="stat-label">📋 Audit records</div>
+  </div>
+</div>
+
+<!-- Quick links -->
+<div class="card">
+  <div class="card-title">Truy cập nhanh</div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <a href="{{ url_for('passwords') }}" class="btn btn-primary">🔐 Quản lý mật khẩu</a>
+    <a href="{{ url_for('files') }}"     class="btn btn-primary">📁 Quản lý file</a>
+    <a href="{{ url_for('audit_log') }}" class="btn btn-outline">📋 Xem Audit Log</a>
+    <button class="btn btn-outline"
+            onclick="document.getElementById('export-modal').classList.add('open')">
+      📦 Export Vault
+    </button>
+    <button class="btn btn-outline"
+            onclick="document.getElementById('import-modal').classList.add('open')">
+      📥 Import Vault
+    </button>
+  </div>
+</div>
+
+<!-- Security info -->
+<div class="card">
+  <div class="card-title">Thông tin bảo mật</div>
+  <table>
+    <tbody>
+      <tr>
+        <td style="width:200px; color:#555;">Mã hóa dữ liệu</td>
+        <td>AES-256-GCM <span class="badge badge-success">✓ Active</span></td>
+      </tr>
+      <tr>
+        <td style="color:#555;">Hash mật khẩu</td>
+        <td>bcrypt (rounds=12) <span class="badge badge-success">✓ Active</span></td>
+      </tr>
+      <tr>
+        <td style="color:#555;">Sinh khóa</td>
+        <td>PBKDF2-SHA256, 310,000 iterations <span class="badge badge-success">✓ Active</span></td>
+      </tr>
+      <tr>
+        <td style="color:#555;">Audit log</td>
+        <td>Ghi nhật ký mọi hành động <span class="badge badge-success">✓ Active</span></td>
+      </tr>
+      <tr>
+        <td style="color:#555;">Session timeout</td>
+        <td>30 phút <span class="badge badge-success">✓ Active</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Export Modal -->
+<div class="modal-backdrop" id="export-modal"
+     onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="modal-title">📦 Export Vault</div>
+    <p style="font-size:13px; color:#555; margin-bottom:14px;">
+      Tải toàn bộ dữ liệu vault (mật khẩu + file, vẫn dạng mã hóa) về máy dưới dạng file ZIP.
+    </p>
+    <a href="{{ url_for('export_vault') }}" class="btn btn-primary" style="width:100%; text-align:center; display:block;">
+      ⬇ Tải về vault_export.zip
+    </a>
+    <div class="modal-footer">
+      <button class="btn btn-outline btn-sm"
+              onclick="document.getElementById('export-modal').classList.remove('open')">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- Import Modal -->
+<div class="modal-backdrop" id="import-modal"
+     onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="modal-title">📥 Import Vault</div>
+    <p style="font-size:13px; color:#555; margin-bottom:14px;">
+      Import từ file ZIP đã export. Nhập thông tin tài khoản <b>nguồn</b> để xác thực và re-encrypt dữ liệu.
+    </p>
+    <form method="POST" action="{{ url_for('import_vault') }}" enctype="multipart/form-data">
+      <div class="form-group">
+        <label>File vault_export.zip</label>
+        <input type="file" name="vault_file" accept=".zip" required>
+      </div>
+      <div class="form-group">
+        <label>Username nguồn</label>
+        <input type="text" name="src_username" placeholder="Username của vault gốc" required>
+      </div>
+      <div class="form-group">
+        <label>Password nguồn</label>
+        <input type="password" name="src_password" placeholder="Password của vault gốc" required>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline btn-sm"
+                onclick="document.getElementById('import-modal').classList.remove('open')">Hủy</button>
+        <button type="submit" class="btn btn-success btn-sm">⬆ Import</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+# render.yaml — Deploy lên Render.com miễn phí
+services:
+  - type: web
+    name: secure-vault
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true   # Render tự sinh random secret key
+      - key: PYTHON_VERSION
+        value: 3.11.0
+    disk:
+      name: vault-data
+      mountPath: /opt/render/project/src/instance
+      sizeGB: 1

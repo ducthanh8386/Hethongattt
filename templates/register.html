@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Đăng ký — Secure Vault{% endblock %}
+
+{% block content %}
+<div style="max-width:360px; margin:60px auto;">
+  <div class="card">
+    <div style="text-align:center; margin-bottom:20px;">
+      <div style="font-size:32px;">🛡️</div>
+      <h2 style="font-size:18px; margin-top:8px;">Tạo tài khoản</h2>
+      <p class="text-muted" style="font-size:13px; margin-top:4px;">Mỗi tài khoản có vault riêng biệt</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('register') }}">
+      <div class="form-group">
+        <label>Username <span class="text-muted">(tối thiểu 3 ký tự)</span></label>
+        <input type="text" name="username" placeholder="Nhập username..." required minlength="3">
+      </div>
+      <div class="form-group">
+        <label>Password <span class="text-muted">(tối thiểu 8 ký tự)</span></label>
+        <input type="password" name="password" id="pwd"
+               placeholder="Nhập password..." required minlength="8"
+               oninput="checkStrength(this.value)">
+        <div style="height:4px; border-radius:2px; background:#eee; margin-top:6px;">
+          <div id="strength-bar" style="height:4px; border-radius:2px; width:0; transition:.3s;"></div>
+        </div>
+        <small id="strength-text" class="text-muted"></small>
+      </div>
+      <div class="form-group">
+        <label>Xác nhận password</label>
+        <input type="password" name="confirm" placeholder="Nhập lại password..." required minlength="8">
+      </div>
+      <button type="submit" class="btn btn-success" style="width:100%; padding:9px;">
+        Tạo tài khoản
+      </button>
+    </form>
+
+    <hr>
+    <p style="text-align:center; font-size:13px;">
+      Đã có tài khoản?
+      <a href="{{ url_for('login') }}" style="color:#1a1a2e;">Đăng nhập</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+function checkStrength(val) {
+  let score = 0;
+  if (val.length >= 8)  score++;
+  if (val.length >= 12) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+
+  const colors = ['#dc3545','#fd7e14','#ffc107','#28a745','#20c997'];
+  const labels = ['Rất yếu','Yếu','Trung bình','Mạnh','Rất mạnh'];
+  const idx = Math.min(score, 4);
+
+  document.getElementById('strength-bar').style.cssText =
+    `width:${(idx+1)*20}%; background:${colors[idx]}; height:4px; border-radius:2px; transition:.3s;`;
+  document.getElementById('strength-text').textContent = labels[idx];
+}
+{% endblock %}

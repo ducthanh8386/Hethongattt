@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Admin — Secure Vault{% endblock %}
+
+{% block content %}
+<!-- Admin nav override -->
+<style>
+nav { background: #1a0000; }
+.admin-badge {
+  display:inline-block; padding:2px 8px; background:#dc3545;
+  color:#fff; border-radius:4px; font-size:11px; font-weight:bold;
+  margin-left:6px; vertical-align:middle;
+}
+</style>
+
+<div class="page-header">
+  <h1 class="page-title">🛡️ Admin Dashboard <span class="admin-badge">ADMIN</span></h1>
+</div>
+
+<!-- Stats -->
+<div class="stats">
+  <div class="stat-card">
+    <div class="stat-num">{{ stats.n_users }}</div>
+    <div class="stat-label">👤 Tổng users</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ stats.n_pwd }}</div>
+    <div class="stat-label">🔐 Tổng mật khẩu</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ stats.n_files }}</div>
+    <div class="stat-label">📁 Tổng files</div>
+  </div>
+</div>
+
+<!-- Users table -->
+<div class="card">
+  <div class="card-title">Danh sách Users</div>
+  {% if users %}
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th><th>Username</th><th>Mật khẩu</th><th>Files</th>
+        <th>Quyền Download</th><th>Ngày tạo</th><th>Thao tác</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td class="text-muted">{{ u.id }}</td>
+        <td><strong>{{ u.username }}</strong></td>
+        <td><span class="badge badge-info">{{ u.n_pwd }}</span></td>
+        <td><span class="badge badge-info">{{ u.n_file }}</span></td>
+        <td>
+          {% if u.can_download %}
+            <span class="badge badge-success">✓ Được phép</span>
+          {% else %}
+            <span class="badge badge-danger">✗ Bị chặn</span>
+          {% endif %}
+        </td>
+        <td class="text-muted" style="font-size:12px;">{{ u.created_at[:16] }}</td>
+        <td>
+          <div class="flex">
+            <a href="{{ url_for('admin_user_detail', uid=u.id) }}"
+               class="btn btn-outline btn-sm">🔍 Xem DB</a>
+            {% if u.can_download %}
+            <form method="POST" action="{{ url_for('admin_revoke', uid=u.id) }}" style="display:inline;">
+              <button class="btn btn-secondary btn-sm" type="submit">⛔ Thu hồi</button>
+            </form>
+            {% else %}
+            <form method="POST" action="{{ url_for('admin_grant', uid=u.id) }}" style="display:inline;">
+              <button class="btn btn-success btn-sm" type="submit">✅ Cấp quyền</button>
+            </form>
+            {% endif %}
+            <form method="POST" action="{{ url_for('admin_delete_user', uid=u.id) }}"
+                  onsubmit="return confirm('Xóa user {{ u.username }}? Không thể hoàn tác!')"
+                  style="display:inline;">
+              <button class="btn btn-danger btn-sm" type="submit">🗑 Xóa</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon">👤</div>
+    <p>Chưa có user nào đăng ký.</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Recent logs -->
+<div class="card">
+  <div class="card-title">📋 Hoạt động gần đây (toàn hệ thống)</div>
+  <table>
+    <thead>
+      <tr><th>Thời gian</th><th>User</th><th>Hành động</th><th>Tài nguyên</th><th>Kết quả</th><th>IP</th></tr>
+    </thead>
+    <tbody>
+      {% for log in recent_logs %}
+      <tr>
+        <td style="font-size:11px;white-space:nowrap;" class="text-muted">{{ log.timestamp[:19] }}</td>
+        <td><strong>{{ log.username or '—' }}</strong></td>
+        <td style="font-size:12px;">{{ log.action }}</td>
+        <td class="text-muted" style="font-size:12px;">{{ log.resource or '—' }}</td>
+        <td>
+          {% if log.success %}
+            <span class="badge badge-success">OK</span>
+          {% else %}
+            <span class="badge badge-danger">FAIL</span>
+          {% endif %}
+        </td>
+        <td class="text-muted" style="font-size:11px;">{{ log.ip_addr or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

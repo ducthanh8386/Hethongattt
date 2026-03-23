@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Admin — Chi tiết {{ user.username }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">🔍 {{ user.username }} — Raw DB Data</h1>
+  <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline">← Quay lại</a>
+</div>
+
+<!-- User info -->
+<div class="card">
+  <div class="card-title">Thông tin User</div>
+  <table>
+    <tbody>
+      <tr><td style="width:180px;color:#555;">User ID</td><td>{{ user.id }}</td></tr>
+      <tr><td style="color:#555;">Username</td><td><strong>{{ user.username }}</strong></td></tr>
+      <tr><td style="color:#555;">Quyền Download</td>
+          <td>
+            {% if user.can_download %}
+              <span class="badge badge-success">✓ Được phép</span>
+              <form method="POST" action="{{ url_for('admin_revoke', uid=user.id) }}"
+                    style="display:inline;margin-left:8px;">
+                <button class="btn btn-secondary btn-sm">⛔ Thu hồi</button>
+              </form>
+            {% else %}
+              <span class="badge badge-danger">✗ Bị chặn</span>
+              <form method="POST" action="{{ url_for('admin_grant', uid=user.id) }}"
+                    style="display:inline;margin-left:8px;">
+                <button class="btn btn-success btn-sm">✅ Cấp quyền</button>
+              </form>
+            {% endif %}
+          </td>
+      </tr>
+      <tr><td style="color:#555;">Ngày tạo</td><td>{{ user.created_at[:16] }}</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Passwords raw -->
+<div class="card">
+  <div class="card-title">🔐 Mật khẩu — Dữ liệu mã hóa trong DB</div>
+  <p style="font-size:12px;color:#888;margin-bottom:12px;">
+    Đây là raw data trong database. Cột <strong>Ciphertext (HEX)</strong> và <strong>Nonce</strong>
+    là dữ liệu thực tế được lưu — không có key thì không thể đọc được.
+  </p>
+  {% if passwords %}
+  <div style="overflow-x:auto;">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th><th>Site</th><th>Username</th>
+        <th>Nonce (HEX)</th><th>Ciphertext (HEX)</th>
+        <th>Size</th><th>Ngày tạo</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in passwords %}
+      <tr>
+        <td class="text-muted">{{ p.id }}</td>
+        <td><strong>{{ p.site }}</strong></td>
+        <td class="text-muted">{{ p.username }}</td>
+        <td>
+          <code style="font-size:11px;background:#f8f9fa;padding:2px 5px;border-radius:3px;
+                       color:#e83e8c;word-break:break-all;">
+            {{ p.nonce_hex }}
+          </code>
+        </td>
+        <td>
+          <code style="font-size:11px;background:#f8f9fa;padding:2px 5px;border-radius:3px;
+                       color:#6f42c1;word-break:break-all;">
+            {{ p.cipher_hex }}
+          </code>
+        </td>
+        <td><span class="badge badge-info">{{ p.cipher_len }} bytes</span></td>
+        <td style="font-size:12px;" class="text-muted">{{ p.created_at }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  <!-- Base64 view -->
+  <div style="margin-top:16px;">
+    <div class="card-title" style="font-size:13px;">Base64 View (gọn hơn)</div>
+    {% for p in passwords %}
+    <div style="background:#f8f9fa;border:1px solid #ddd;border-radius:5px;
+                padding:10px;margin-bottom:8px;font-size:12px;">
+      <strong>{{ p.site }}</strong> / {{ p.username }}
+      <div style="margin-top:6px;">
+        <span style="color:#888;">Nonce:</span>
+        <code style="color:#e83e8c;">{{ p.nonce_b64 }}</code>
+      </div>
+      <div>
+        <span style="color:#888;">Cipher:</span>
+        <code style="color:#6f42c1;">{{ p.cipher_b64 }}</code>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon">🔐</div>
+    <p>User chưa lưu mật khẩu nào.</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Files -->
+<div class="card">
+  <div class="card-title">📁 Files — Metadata trong DB</div>
+  <p style="font-size:12px;color:#888;margin-bottom:12px;">
+    File gốc không được lưu. Chỉ có bản mã hóa AES-256-GCM.
+    Hash SHA-256 dùng để xác minh toàn vẹn khi giải mã.
+  </p>
+  {% if files %}
+  <table>
+    <thead>
+      <tr>
+        <th>Tên file</th><th>Kích thước</th>
+        <th>Hash gốc (SHA-256)</th><th>Hash mã hóa (SHA-256)</th>
+        <th>Ngày upload</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for f in files %}
+      <tr>
+        <td><strong>{{ f.file_name }}</strong></td>
+        <td><span class="badge badge-info">{{ f.file_size }}</span></td>
+        <td>
+          <code style="font-size:10px;color:#28a745;word-break:break-all;">
+            {{ f.hash_original[:32] }}…
+          </code>
+        </td>
+        <td>
+          <code style="font-size:10px;color:#dc3545;word-break:break-all;">
+            {{ f.hash_encrypted[:32] }}…
+          </code>
+        </td>
+        <td style="font-size:12px;" class="text-muted">{{ f.created_at }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon">📁</div>
+    <p>User chưa upload file nào.</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Explanation box -->
+<div class="card" style="background:#fff8e1;border-color:#ffc107;">
+  <div class="card-title" style="color:#856404;">💡 Giải thích dữ liệu mã hóa</div>
+  <p style="font-size:13px;line-height:1.7;color:#555;">
+    <strong>Nonce (12 bytes):</strong> Số ngẫu nhiên sinh mới mỗi lần mã hóa. Cùng với key mới có thể giải mã.<br>
+    <strong>Ciphertext:</strong> Dữ liệu gốc sau khi qua AES-256-GCM. Không có key → chỉ là chuỗi bytes vô nghĩa.<br>
+    <strong>GCM Tag (16 bytes cuối):</strong> Xác thực toàn vẹn — nếu ciphertext bị sửa 1 bit, giải mã sẽ thất bại.<br>
+    <strong>Key:</strong> Không bao giờ lưu vào DB. Được sinh từ password của user qua PBKDF2 (310,000 iterations).
+    Ngay cả admin cũng không thể đọc nội dung thực vì không có key của user.
+  </p>
+</div>
+{% endblock %}

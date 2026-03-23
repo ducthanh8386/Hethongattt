@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Files — Secure Vault{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">📁 Files</h1>
+  <button class="btn btn-success"
+          onclick="document.getElementById('upload-modal').classList.add('open')">
+    ⬆ Upload file
+  </button>
+</div>
+
+<div class="card">
+  {% if files %}
+  <table>
+    <thead>
+      <tr>
+        <th>Tên file</th>
+        <th>Kích thước</th>
+        <th>Ngày upload</th>
+        <th>Thao tác</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for f in files %}
+      <tr>
+        <td><strong>{{ f.file_name }}</strong></td>
+        <td>
+          {% if f.file_size_original > 1048576 %}
+            {{ "%.1f"|format(f.file_size_original/1048576) }} MB
+          {% else %}
+            {{ "%.1f"|format(f.file_size_original/1024) }} KB
+          {% endif %}
+        </td>
+        <td class="text-muted" style="font-size:12px;">{{ f.created_at[:16] }}</td>
+        <td>
+          <div class="flex">
+            <a href="{{ url_for('preview_file', fid=f.id) }}"
+               class="btn btn-outline btn-sm" target="_blank">👁 Xem</a>
+            {% if can_download %}
+            <a href="{{ url_for('download_file', fid=f.id) }}"
+               class="btn btn-success btn-sm">⬇ Download</a>
+            {% else %}
+            <span class="btn btn-secondary btn-sm" style="opacity:.5;cursor:not-allowed;"
+                  title="Liên hệ admin để được cấp quyền download">🔒 Download</span>
+            {% endif %}
+            <form method="POST" action="{{ url_for('delete_file', fid=f.id) }}"
+                  onsubmit="return confirm('Xóa file này?')" style="display:inline;">
+              <button type="submit" class="btn btn-danger btn-sm">🗑 Xóa</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon">📁</div>
+    <p>Chưa có file nào được upload.</p>
+    <button class="btn btn-success" style="margin-top:12px;"
+            onclick="document.getElementById('upload-modal').classList.add('open')">
+      ⬆ Upload file đầu tiên
+    </button>
+  </div>
+  {% endif %}
+</div>
+
+<div class="card" style="font-size:13px; color:#555;">
+  <strong>Lưu ý:</strong> File được mã hóa bằng AES-256-GCM trước khi lưu.
+  Key giải mã chỉ tồn tại trong phiên đăng nhập của bạn. Giới hạn upload: 50MB.<br>
+  <strong>👁 Xem</strong> hỗ trợ inline: PDF, ảnh, văn bản. Các định dạng khác tự động tải về.<br>
+  {% if can_download %}
+    <span style="color:#28a745;">✅ Bạn đã được cấp quyền download file.</span>
+  {% else %}
+    <span style="color:#dc3545;">🔒 Bạn chưa được cấp quyền download. Liên hệ admin để được cấp quyền.</span>
+  {% endif %}
+</div>
+
+<!-- Upload modal -->
+<div class="modal-backdrop" id="upload-modal"
+     onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="modal-title">⬆ Upload File</div>
+    <form method="POST" action="{{ url_for('upload_file') }}" enctype="multipart/form-data">
+      <div class="form-group">
+        <label>Chọn file (tối đa 50MB)</label>
+        <input type="file" name="file" required>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline btn-sm"
+                onclick="document.getElementById('upload-modal').classList.remove('open')">Hủy</button>
+        <button type="submit" class="btn btn-success btn-sm">⬆ Upload & Mã hóa</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

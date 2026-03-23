@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Audit Log — Secure Vault{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">📋 Audit Log</h1>
+  <span class="text-muted" style="font-size:13px;">{{ logs|length }} bản ghi gần nhất</span>
+</div>
+
+<div class="card">
+  {% if logs %}
+  <table>
+    <thead>
+      <tr>
+        <th>Thời gian</th>
+        <th>Hành động</th>
+        <th>Tài nguyên</th>
+        <th>Kết quả</th>
+        <th>IP</th>
+        <th>Chi tiết</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td style="font-size:12px; white-space:nowrap;">{{ log.timestamp[:19] }}</td>
+        <td><strong>{{ log.action }}</strong></td>
+        <td class="text-muted">{{ log.resource or '—' }}</td>
+        <td>
+          {% if log.success %}
+            <span class="badge badge-success">OK</span>
+          {% else %}
+            <span class="badge badge-danger">FAIL</span>
+          {% endif %}
+        </td>
+        <td class="text-muted" style="font-size:12px;">{{ log.ip_addr or '—' }}</td>
+        <td class="text-muted" style="font-size:12px;">{{ log.detail or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon">📋</div>
+    <p>Chưa có log nào.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

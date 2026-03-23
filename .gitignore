@@ -1,0 +1,11 @@
+instance/
+encrypted_files/
+*.db
+__pycache__/
+*.pyc
+.env
+vault_error.log
+*.egg-info/
+dist/
+.venv/
+venv/
